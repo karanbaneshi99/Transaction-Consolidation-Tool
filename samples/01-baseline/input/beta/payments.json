@@ -1,0 +1,5 @@
+[
+  {"ref": "101", "bookedOn": "03/11/2026", "value": "200.00", "ccy": "USD", "memo": "Team plan"},
+  {"ref": "B-75", "bookedOn": "30/11/2026", "value": "-10.25", "ccy": "EUR", "memo": "Service fee"},
+  {"ref": "B-07", "bookedOn": "30/11/2025", "value": "-12.30", "ccy": "USD", "memo": "Refund"}
+]

@@ -1,0 +1,8 @@
+[
+  {"ref": "B-20", "bookedOn": "21/11/2026", "value": "15.00", "ccy": "USD", "memo": "Payment"},
+  {"ref": "B-21", "bookedOn": "31/11/2026", "value": "10.00", "ccy": "USD", "memo": "Payment"},
+  {"ref": "B-22", "bookedOn": "23/11/2026", "value": "N/A", "ccy": "USD", "memo": "Payment"},
+  {"ref": "B-23", "bookedOn": "24/11/2026", "value": "19.00", "ccy": "US", "memo": "Payment"},
+  {"ref": "  ", "bookedOn": "25/11/2026", "value": "20.00", "ccy": "USD", "memo": "Payment"},
+  {"ref": "B-25", "bookedOn": "26/11/2026", "value": "25.00", "ccy": "USD", "memo": ""}
+]

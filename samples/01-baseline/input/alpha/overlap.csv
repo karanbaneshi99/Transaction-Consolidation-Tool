@@ -1,0 +1,4 @@
+transaction_id,transaction_date,amount,currency,description
+101,2026-11-01,100.0,usd,"Annual plan, first payment"
+001,2026-12-01,0.10,USD,Usage charge
+1,2026-12-01,0.20,USD,Usage charge

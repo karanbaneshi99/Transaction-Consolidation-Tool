@@ -1,0 +1,42 @@
+{
+  "providers": {
+    "alpha": {
+      "format": "csv",
+      "delimiter": ",",
+      "dateFormat": "yyyy-MM-dd",
+      "decimalSeparator": ".",
+      "fields": {
+        "id": "transaction_id",
+        "date": "transaction_date",
+        "amount": "amount",
+        "currency": "currency",
+        "description": "description"
+      }
+    },
+    "beta": {
+      "format": "json",
+      "dateFormat": "dd/MM/yyyy",
+      "decimalSeparator": ".",
+      "fields": {
+        "id": "ref",
+        "date": "bookedOn",
+        "amount": "value",
+        "currency": "ccy",
+        "description": "memo"
+      }
+    },
+    "gamma": {
+      "format": "csv",
+      "delimiter": ";",
+      "dateFormat": "dd.MM.yyyy",
+      "decimalSeparator": ",",
+      "fields": {
+        "id": "reference",
+        "date": "date",
+        "amount": "total",
+        "currency": "currency",
+        "description": "details"
+      }
+    }
+  }
+}
