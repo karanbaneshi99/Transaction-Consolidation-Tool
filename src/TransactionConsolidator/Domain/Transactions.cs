@@ -13,5 +13,5 @@ public sealed record Resolution(
 public readonly record struct MonthlySummaryKey(int Year, int Month, string Currency);
 public sealed record MonthlySummary(MonthlySummaryKey Key, long TransactionCount, decimal Inflow, decimal Outflow)
 {
-    public decimal Net => Inflow - Outflow;
+    public decimal Net => Money.AddExact(Inflow, -Outflow);
 }
