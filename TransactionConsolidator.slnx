@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/TransactionConsolidator/TransactionConsolidator.csproj" />
+  <Project Path="tests/TransactionConsolidator.Tests/TransactionConsolidator.Tests.csproj" />
+</Solution>
