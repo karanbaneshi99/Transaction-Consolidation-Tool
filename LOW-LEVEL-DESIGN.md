@@ -10,7 +10,7 @@ One .NET 10 console application processes a complete set of exports per run. It 
 
 ## 1. Data model
 
-The following C# declarations describe the proposed types. The source exports remain the raw data. The normalized transaction represents one business event. Each monthly summary represents one reporting group.
+The following C# excerpts describe the public data contracts. The source exports remain the raw data. The normalized transaction represents one business event. Each monthly summary represents one reporting group.
 
 ```csharp
 public readonly record struct SourceLocation(string RelativePath, long RecordNumber);
@@ -33,7 +33,7 @@ public sealed record MonthlySummary(
     MonthlySummaryKey Key, long TransactionCount,
     decimal Inflow, decimal Outflow)
 {
-    public decimal Net => Inflow - Outflow;
+    public decimal Net => Money.AddExact(Inflow, -Outflow);
 }
 ```
 
@@ -97,7 +97,7 @@ A failed row produces a diagnostic with file, record, field and reason. Count th
 | `InMemoryTransactionStore` | `AppendBatchAsync`, `ReadGroupsAsync` | Group occurrences by identity across files and append batches. |
 | `DuplicateResolver` | `Resolve` | Return either a representative plus repeat locations, or every conflicting location. |
 | `MonthlyAggregator` | `Add`, `Build` | Accumulate accepted amounts and return sorted, immutable report rows. |
-| `RunDiagnostics` | `Record` | Track outcomes by source, error details and independent signed control totals. |
+| `RunDiagnostics` | `Record` | Track outcomes by source, error details and independent signed control totals. Optionally trace accepted records and repeats with `--explain`. |
 | `Reconciler` | `Check` | Verify counts, group keys and amounts before publication. |
 | `CsvReportWriter` | `PublishAsync` | Write a temporary file and replace the destination on success. |
 
@@ -153,11 +153,11 @@ Alpha might supply values of 100, 100 and 150 for ID 101 across three files. All
 | Occurrence identity | One list entry per source record | Unique key on run ID, source path and record number |
 | Business identity | `Dictionary<TransactionKey, List<TransactionOccurrence>>` | Non-unique index on run ID, provider ID and transaction ID |
 | Group enumeration | Yield each dictionary entry once | Stream an ordered scan, emitting one complete group per key |
-| Monthly aggregation | `Dictionary<MonthlySummaryKey, MonthlyTotals>` | Reuse the same application aggregator initially |
+| Monthly aggregation | `Dictionary<MonthlySummaryKey, MonthlySummary>` | Reuse the same application aggregator initially |
 
 The in-memory version retains valid occurrences and their source locations. Memory grows with row count, even when ingestion uses small batches. For a database, preserve ordinal ID comparisons, exact amounts and the existing snapshot rules. A unique constraint on the business key in staging would discard the very duplicates the resolver must examine.
 
-## 6. Proposed repository layout
+## 6. Repository layout
 
 Use one production project and one test project. Folders separate responsibilities within the application.
 
@@ -171,7 +171,7 @@ Use one production project and one test project. Folders separate responsibiliti
 | `tests/TransactionConsolidator.Tests/` | Unit tests, shared store tests and end-to-end sample checks |
 | `samples/` | Six independent input snapshots and expected successful CSVs |
 
-## 7. Verification plan
+## 7. Verification
 
 | Test | Expected result |
 | --- | --- |

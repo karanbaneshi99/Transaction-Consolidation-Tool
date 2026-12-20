@@ -55,7 +55,7 @@ Beta's ID `101` belongs to a separate group. It can be accepted for diagnostics 
 
 ## Storage boundary
 
-The coordinator creates one `ITransactionStore` per run. The following interface illustrates the two operations needed by the pipeline.
+The CLI creates one `ITransactionStore` per run. The following interface illustrates the two operations needed by the pipeline.
 
 ```csharp
 public interface ITransactionStore : IAsyncDisposable
@@ -71,7 +71,7 @@ public interface ITransactionStore : IAsyncDisposable
 
 An occurrence pairs a normalized transaction with its source location. A group contains a single identity and all its occurrences. The coordinator finishes every append before reading groups. A store must return each key once, in any order. The resolver owns the equality and conflict rules.
 
-**In memory today.** Use a `Dictionary<TransactionKey, List<TransactionOccurrence>>` inside `InMemoryTransactionStore`. The monthly aggregator keeps a second, smaller dictionary. A new run starts with both dictionaries empty. The application releases the store on success, failure or cancellation.
+**In memory today.** The implementation uses a `Dictionary<TransactionKey, List<TransactionOccurrence>>` inside `InMemoryTransactionStore`. The monthly aggregator keeps a second, smaller dictionary. A new run starts with both dictionaries empty. The application releases the store on success, failure or cancellation.
 
 **Resource use.** For N rows and G reporting groups, expected processing time is O(N + G log G), including the final sort. Memory is O(N + G) for bounded row sizes, since source locations and repeats are retained. Streaming the files avoids a second full copy of the input. It does not eliminate the cost of staging.
 
