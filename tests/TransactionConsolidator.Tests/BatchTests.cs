@@ -139,5 +139,39 @@ public sealed class BatchTests : IDisposable
         Assert.False(Directory.Exists(Path.Combine(Input, "out")));
     }
 
+    [Fact]
+    public async Task A_duplicate_across_the_batch_boundary_is_counted_once()
+    {
+        string data = string.Concat(Enumerable.Range(1, 512)
+            .Select(i => $"{i},2026-10-31,1.01,USD,Sale\n"));
+        CreateFile("alpha/data.csv", Header + data + "1,2026-10-31,1.01,USD,Sale\n");
+        var result = await Run(Input);
+        Assert.True(result.Exit == 0, result.Error);
+        Assert.Contains("Read=513 Accepted=512 Duplicates=1 Rejected=0", result.Log);
+        Assert.Contains("2026-10,USD,512,517.12,0.00,517.12", File.ReadAllText(Report));
+    }
+
+    [Fact]
+    public async Task Malformed_config_fails_before_reading_records()
+    {
+        var config = Path.Combine(_workspace.FullName, "invalid.json");
+        File.WriteAllText(config, """{"providers":{"alpha":{"format":"csv","fields":{}}}}""");
+        CreateFile("alpha/payments.csv", Header);
+        var result = await Run(Input, "--config", config);
+        Assert.Equal(1, result.Exit);
+        Assert.Contains("field mappings", result.Error);
+        Assert.False(File.Exists(Report));
+    }
+
+    [Fact]
+    public async Task Amount_with_all_twenty_eight_decimal_places_survives_publication()
+    {
+        const string amount = "0.0000000000000000000000000001";
+        CreateFile("alpha/payments.csv", Header + $"a,2026-10-01,{amount},USD,Sale\n");
+        var result = await Run(Input);
+        Assert.True(result.Exit == 0, result.Error);
+        Assert.Contains($"2026-10,USD,1,{amount},0.00,{amount}", File.ReadAllText(Report));
+    }
+
     public void Dispose() => _workspace.Delete(recursive: true);
 }
