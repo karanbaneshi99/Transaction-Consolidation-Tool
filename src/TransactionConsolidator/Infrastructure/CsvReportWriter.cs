@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using TransactionConsolidator.Application;
 using TransactionConsolidator.Domain;
@@ -25,7 +24,7 @@ public sealed class CsvReportWriter : IReportWriter
                     // Only dates, validated currency codes and numbers reach the CSV.
                     var key = row.Key;
                     var line = FormattableString.Invariant(
-                        $"{key.Year:D4}-{key.Month:D2},{key.Currency},{row.TransactionCount},{Amount(row.Inflow)},{Amount(row.Outflow)},{Amount(row.Net)}");
+                        $"{key.Year:D4}-{key.Month:D2},{key.Currency},{row.TransactionCount},{Money.Format(row.Inflow)},{Money.Format(row.Outflow)},{Money.Format(row.Net)}");
                     await writer.WriteLineAsync(line);
                 }
             }
@@ -37,7 +36,4 @@ public sealed class CsvReportWriter : IReportWriter
             File.Delete(temporary);
         }
     }
-
-    private static string Amount(decimal value) =>
-        value.ToString("0.00##########################", CultureInfo.InvariantCulture);
 }

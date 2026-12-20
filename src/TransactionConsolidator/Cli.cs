@@ -9,8 +9,9 @@ namespace TransactionConsolidator;
 public static class Cli
 {
     private const string Usage = """
-        TransactionConsolidator --input <directory> --output <directory> [--config <providers.json>]
+        TransactionConsolidator --input <directory> --output <directory> [--config <providers.json>] [--explain]
         Input contains a folder per provider. Output must be outside the input tree.
+        --explain prints accepted amounts and source positions for duplicate decisions.
         A successful run replaces monthly-summary.csv. A failed run leaves any previous report intact.
         """;
 
@@ -25,7 +26,7 @@ public static class Cli
 
         try
         {
-            var (input, output, config) = Parse(args);
+            var (input, output, config, explain) = Parse(args);
             cancellationToken.ThrowIfCancellationRequested();
             var services = new ServiceCollection();
             services.AddSingleton<ITransactionReader, CsvTransactionReader>();
@@ -33,7 +34,7 @@ public static class Cli
             services.AddSingleton(sp => new ProviderCatalog(config, sp.GetServices<ITransactionReader>()));
             services.AddScoped<ITransactionStore, InMemoryTransactionStore>();
             services.AddScoped<MonthlyAggregator>();
-            services.AddScoped<RunDiagnostics>();
+            services.AddScoped(_ => new RunDiagnostics(explain ? log : null));
             services.AddScoped<ConsolidationService>();
             services.AddSingleton<IReportWriter, CsvReportWriter>();
 
@@ -71,15 +72,23 @@ public static class Cli
         }
     }
 
-    private static (string Input, string Output, string Config) Parse(string[] args)
+    private static (string Input, string Output, string Config, bool Explain) Parse(string[] args)
     {
         var options = new Dictionary<string, string>();
-        for (int i = 0; i < args.Length; i += 2)
+        var explain = false;
+        for (int i = 0; i < args.Length; i++)
         {
+            if (args[i] == "--explain" && !explain)
+            {
+                explain = true;
+                continue;
+            }
+
             if (args[i] is not ("--input" or "--output" or "--config") || i + 1 == args.Length ||
                 string.IsNullOrWhiteSpace(args[i + 1]) || args[i + 1].StartsWith("--", StringComparison.Ordinal)
                 || !options.TryAdd(args[i], Path.GetFullPath(args[i + 1])))
                 throw new ArgumentException($"Invalid or repeated option '{args[i]}'.");
+            i++;
         }
         if (!options.TryGetValue("--input", out var input) || !options.TryGetValue("--output", out var output))
             throw new ArgumentException("Specify both --input and --output.");
@@ -91,6 +100,6 @@ public static class Cli
 
         var config = options.GetValueOrDefault("--config",
             Path.Combine(AppContext.BaseDirectory, "config", "providers.json"));
-        return (input, output, config);
+        return (input, output, config, explain);
     }
 }

@@ -1,6 +1,10 @@
 namespace TransactionConsolidator.Domain;
 
-public readonly record struct SourceLocation(string RelativePath, long RecordNumber);
+public readonly record struct SourceLocation(string RelativePath, long RecordNumber)
+{
+    public override string ToString() => $"{RelativePath} [record {RecordNumber}]";
+}
+
 public readonly record struct TransactionKey(string ProviderId, string TransactionId);
 public sealed record Transaction(
     TransactionKey Key, DateOnly Date, decimal Amount, string Currency, string Description);

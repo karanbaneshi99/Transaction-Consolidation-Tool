@@ -2,7 +2,7 @@ using TransactionConsolidator.Domain;
 
 namespace TransactionConsolidator.Application;
 
-public sealed class RunDiagnostics
+public sealed class RunDiagnostics(TextWriter? trace)
 {
     internal sealed class Counts
     {
@@ -26,13 +26,19 @@ public sealed class RunDiagnostics
 
     internal void Start(string file) => _files.Add(file, new());
     internal void Read(string file) => _files[file].Read++;
-    internal void Duplicate(SourceLocation source) => _files[source.RelativePath].Duplicates++;
+    internal void Duplicate(SourceLocation source, SourceLocation original)
+    {
+        _files[source.RelativePath].Duplicates++;
+        trace?.WriteLine($"Duplicate {source} matches {original}");
+    }
 
     internal void Accept(TransactionOccurrence occurrence)
     {
         _files[occurrence.Source.RelativePath].Accepted++;
         var row = occurrence.Value;
         var key = new MonthlySummaryKey(row.Date.Year, row.Date.Month, row.Currency);
+        trace?.WriteLine(FormattableString.Invariant(
+            $"Accepted {key.Year:D4}-{key.Month:D2} {key.Currency} {Money.Format(row.Amount)}  {occurrence.Source}"));
         var current = _controls.GetValueOrDefault(key);
         _controls[key] = (current.Count + 1, Money.AddExact(current.Signed, row.Amount));
     }
@@ -40,7 +46,7 @@ public sealed class RunDiagnostics
     internal void Reject(SourceLocation source, string reason)
     {
         _files[source.RelativePath].Rejected++;
-        _errors.Add($"{source.RelativePath} [record {source.RecordNumber}] {reason}");
+        _errors.Add($"{source} {reason}");
     }
 
     internal void FileError(string path, string reason)

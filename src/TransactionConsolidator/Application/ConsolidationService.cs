@@ -32,9 +32,9 @@ public sealed class ConsolidationService(
             {
                 run.Accept(accepted);
                 aggregator.Add(accepted.Value);
+                foreach (var copy in decision.Duplicates)
+                    run.Duplicate(copy, accepted.Source);
             }
-            foreach (var copy in decision.Duplicates)
-                run.Duplicate(copy);
             foreach (var conflict in decision.Conflicts)
                 run.Reject(conflict, $"Conflicting versions of ID '{group.Key.TransactionId}'.");
         }

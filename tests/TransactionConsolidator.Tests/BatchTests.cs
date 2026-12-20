@@ -173,5 +173,29 @@ public sealed class BatchTests : IDisposable
         Assert.Contains($"2026-10,USD,1,{amount},0.00,{amount}", File.ReadAllText(Report));
     }
 
+    [Fact]
+    public async Task Explain_identifies_the_retained_source_without_logging_descriptions_or_changing_the_report()
+    {
+        var baseline = Path.Combine(Sample("01-baseline"), "input");
+        var normal = await Run(baseline);
+        Assert.DoesNotContain("matches", normal.Log);
+        var original = File.ReadAllBytes(Report);
+
+        var explained = await Run(baseline, "--explain");
+        Assert.True(explained.Exit == 0, explained.Error);
+        Assert.Contains("Accepted 2026-11 USD 100.00", explained.Log);
+        Assert.Contains("alpha/payments.csv [record 1] matches alpha/overlap.csv [record 1]", explained.Log);
+        Assert.DoesNotContain("Annual plan", explained.Log);
+        Assert.Equal(original, File.ReadAllBytes(Report));
+    }
+
+    [Fact]
+    public async Task Duplicate_options_are_usage_errors()
+    {
+        var result = await Run(Input, "--explain", "--explain");
+        Assert.Equal(2, result.Exit);
+        Assert.False(File.Exists(Report));
+    }
+
     public void Dispose() => _workspace.Delete(recursive: true);
 }

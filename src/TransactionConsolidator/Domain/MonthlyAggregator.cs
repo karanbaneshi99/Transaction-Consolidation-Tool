@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace TransactionConsolidator.Domain;
 
 public sealed class MonthlyAggregator
@@ -28,6 +30,9 @@ public sealed class MonthlyAggregator
 
 internal static class Money
 {
+    public static string Format(decimal value) =>
+        value.ToString("0.00##########################", CultureInfo.InvariantCulture);
+
     public static decimal AddExact(decimal left, decimal right)
     {
         // Decimal can reduce its scale to fit a very large sum, even in a checked block.
